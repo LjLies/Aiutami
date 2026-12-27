@@ -177,6 +177,7 @@
     <string name="card_first">Leggi anche la tua tessera sanitaria</string>
     <string name="card_first_text">Appoggiala sul retro del telefono, ora o in un altro momento: Aiutami ne conserva codice fiscale e numero, per quando non l\'hai con te. La trovi nelle impostazioni, in Tessere sanitarie.</string>
     <string name="cards_where">La ritrovi nelle impostazioni, in Tessere sanitarie, o dalla pagina 112 Emergenza.</string>
+    <string name="cards_doctor">Ricordati di aggiungere i dati del tuo medico, in caso debba essere contattato.</string>
     <string name="card_kept">Tessera letta: %1$s</string>
     <string name="card_first_short">Appoggiala sul retro del telefono, ora o più tardi: codice fiscale e numero restano nelle impostazioni, per quando non l\'hai con te.</string>
     <string name="dismiss">Non mostrare più</string>

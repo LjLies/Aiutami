@@ -179,6 +179,7 @@
     <string name="card_first">Scan your health card too</string>
     <string name="card_first_text">Hold it against the back of the phone, now or later: Aiutami keeps its codice fiscale and number for when you don\'t have it with you. You\'ll find it in Settings, under Health cards.</string>
     <string name="cards_where">You\'ll find it again in Settings, under Health cards, or from the 112 Emergency page.</string>
+    <string name="cards_doctor">Remember to add your doctor\'s details, in case they need to be contacted.</string>
     <string name="card_kept">Card read: %1$s</string>
     <string name="card_first_short">Hold it against the back of the phone, now or later: its codice fiscale and number stay in Settings, for when you don\'t have it with you.</string>
     <string name="dismiss">Don\'t show again</string>

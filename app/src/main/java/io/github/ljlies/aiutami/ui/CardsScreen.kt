@@ -282,7 +282,10 @@ internal fun CardList(
                 }
                 else -> {
                     if (cards.isEmpty()) Text(stringResource(R.string.cards_intro))
-                    else if (first) SoftCard(container = MaterialTheme.colorScheme.primaryContainer) { Text(stringResource(R.string.cards_where)) }
+                    else if (first) SoftCard(container = MaterialTheme.colorScheme.primaryContainer) {
+                        Text(stringResource(R.string.cards_where))
+                        if (cards.none { it.hasDoctor }) Text(stringResource(R.string.cards_doctor))
+                    }
                     for (card in cards) CardView(card) {
                         if (arrival) Row(
                             Modifier.fillMaxWidth().toggleable(card.mine, role = Role.Switch) { actions.onChange(card, card.copy(mine = it)) },

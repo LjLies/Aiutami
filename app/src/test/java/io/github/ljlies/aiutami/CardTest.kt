@@ -177,7 +177,15 @@ class CardTest {
             compose.onNodeWithText("Allow location").assertIsDisplayed()
             scenario.scans { it.add(anna) }
             compose.waitUntil(10_000) { compose.onAllNodes(hasText("find it again in Settings", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Remember to add your doctor", substring = true).assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun doctorKnownAlready() = ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        scenario.scans { it.add(anna.copy(doctor = "Bianchi")) }
+        waitFor("find it again in Settings")
+        assertFalse(isThere("Remember to add your doctor"))
     }
 
     private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
