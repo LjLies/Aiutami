@@ -42,6 +42,11 @@ class Settings(context: Context) {
         get() = Patient.entries.find { it.name == prefs.getString("patient", null) } ?: Patient.ASK
         set(v) = prefs.edit { putString("patient", v.name) }
 
+    /** Whether to tell on the main page that health cards can be read, as long as there's none */
+    var cardNotice: Boolean
+        get() = prefs.getBoolean("card_notice", true)
+        set(v) = prefs.edit { putBoolean("card_notice", v) }
+
     /**
      * Kept whole, in the catalogue's format: a later version may know the same place under another
      * key, once a live service covers it.

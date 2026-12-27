@@ -250,6 +250,8 @@ class ArrivalTest {
         main.idleFor(Duration.ofSeconds(60))
         val swipe = shadowOf(shadowOf(notifications).getNotification(ArrivalService.ARRIVED_ID).deleteIntent).savedIntent
         fun swipeAt(metres: Double, ahead: Long) {
+            // The position before this one would count, if it were of the same millisecond
+            Thread.sleep(5)
             notifications.cancel(ArrivalService.ARRIVED_ID)
             service.get().onStartCommand(swipe, 0, 2)
             main.idle()

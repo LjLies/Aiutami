@@ -50,6 +50,7 @@ import io.github.ljlies.aiutami.ui.ArrivalSettings
 import io.github.ljlies.aiutami.ui.CardList
 import io.github.ljlies.aiutami.ui.EmergencyScreen
 import io.github.ljlies.aiutami.ui.ListScreen
+import io.github.ljlies.aiutami.ui.LockedDialog
 import io.github.ljlies.aiutami.ui.SettingsScreen
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -146,6 +147,10 @@ class ScreenshotTest {
     )
     @Test @Config(qualifiers = "it-rIT-w360dp-h1100dp-xhdpi")
     fun cardsItalian() = shoot("cards-it") { CardList(cards, false, false, true, true, Scan.WAITING, {}, first = true) }
+    @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
+    fun cardsFirst() = shoot("cards-first-it") {
+        CardList(listOf(cards[0].copy(doctor = "", doctorPhone = "", doctorPhone2 = "")), false, false, true, true, Scan.WAITING, {}, first = true)
+    }
     @Test fun cardsNone() = shoot("cards-none") { CardList(emptyList(), false, false, true, true, Scan.WAITING, {}) }
     @Test @Config(qualifiers = "it-rIT-w360dp-h700dp-xhdpi")
     fun notificationCard() = shoot("notification-card") {
@@ -166,6 +171,12 @@ class ScreenshotTest {
     fun trentoItalianSmall() = shoot("trento-open-it-small") { List(trento(0)) }
     @Test fun bookmarks() = shoot("bookmarks") { List(saved(milan())) }
     @Test fun noPermission() = shoot("no-permission") { ListScreen(ListState(ready = true), false, null, cardScan = Scan.WAITING) }
+    @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
+    fun noPermissionItalianSmall() = shoot("no-permission-it-small") { ListScreen(ListState(ready = true), false, null, cardScan = Scan.WAITING) }
+    @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
+    fun cardNotice() = shoot("card-notice-it-small") { ListScreen(milan(), true, 25f, cardScan = Scan.WAITING) }
+    @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
+    fun lockedAsked() = shoot("locked-asked-it-small") { LockedDialog {} }
     @Test fun search() = shoot("search") { List(milan().let { s -> s.copy(query = "Milano", entries = s.entries.take(4)) }) }
     @Test fun settings() = shoot("settings") { SettingsScreen(Balance.AUTOMATIC, {}, {}, {}) }
     @Test fun romeOpen() = shoot("rome-open") { List(rome(0)) }

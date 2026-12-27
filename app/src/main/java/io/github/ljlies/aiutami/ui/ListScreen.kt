@@ -17,13 +17,13 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -117,6 +117,8 @@ class ListActions(
     val onNavigate: (Entry) -> Unit = {},
     /** No longer show the medical information on arrival */
     val onNoArrival: () -> Unit = {},
+    /** No longer tell that health cards can be read */
+    val onNoCardNotice: () -> Unit = {},
 )
 
 private const val UNFOLDING_MS = 450L
@@ -135,7 +137,7 @@ fun ListScreen(
     heading: Float?,
     listState: LazyListState = rememberLazyListState(),
     actions: ListActions = ListActions(),
-    /** While asking for the location, also tell that health cards can be read: null if that isn't of use */
+    /** To tell that health cards can be read: null if that isn't of use */
     cardScan: Scan? = null,
 ) {
     val searching = state.query != null
@@ -147,7 +149,8 @@ fun ListScreen(
     /** The card whose suggestion was followed: going back leads there */
     var cameFrom by rememberSaveable(state.saved, searching, state.sort, state.filter) { mutableStateOf<String?>(null) }
     val warned = isReady(state, hasPermission) && state.silent.isNotEmpty()
-    fun place(key: String?) = state.entries.indexOfFirst { it.key == key }.takeIf { it >= 0 }?.plus(if (warned) 1 else 0)
+    val cardNotice = state.ready && !searching && !state.saved && cardScan != null
+    fun place(key: String?) = state.entries.indexOfFirst { it.key == key }.takeIf { it >= 0 }?.plus(listOf(warned, cardNotice).count { it })
     BackHandler(place(cameFrom) != null) {
         val origin = cameFrom
         cameFrom = null
@@ -175,8 +178,8 @@ fun ListScreen(
         }
     }
     // The list follows its first card when others get before it. At the top, that would hide them
-    // instead: a warning, or the closest ones as soon as there's a position.
-    DisposableEffect(warned, state.entries.firstOrNull()?.key) {
+    // instead: a warning, a notice, or the closest ones as soon as there's a position.
+    DisposableEffect(warned, cardNotice, state.entries.firstOrNull()?.key) {
         if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) listState.requestScrollToItem(0)
         onDispose {}
     }
@@ -212,6 +215,14 @@ fun ListScreen(
                             }
                         }
                     }
+                    // Asking for the location comes first, and is all that there is: there's room for a larger notice
+                    val locationFirst = !hasPermission
+                    val notice: LazyListScope.() -> Unit = {
+                        if (cardNotice) item(key = 3) {
+                            ScanPrompt(nfc = true, cardScan, big = locationFirst, R.string.card_first, if (locationFirst) R.string.card_first_text else R.string.card_first_short, actions.onNoCardNotice)
+                        }
+                    }
+                    if (!locationFirst) notice()
                     when {
                         !state.ready -> {}
                         searching -> if (state.query.isNotBlank() && state.entries.isEmpty()) item(key = 1) { Hint(Icons.Filled.Search, stringResource(R.string.search_none)) }
@@ -221,14 +232,11 @@ fun ListScreen(
                                 Text(stringResource(R.string.location_needed))
                                 FilledTonalButton(onClick = actions.onAskPermission) { Text(stringResource(R.string.location_allow)) }
                             }
-                            if (cardScan != null) {
-                                Spacer(Modifier.height(12.dp))
-                                ScanPrompt(nfc = true, cardScan, big = true, R.string.card_first, R.string.card_first_text)
-                            }
                         }
                         state.location == null -> item(key = 1) { Hint(Icons.Filled.LocationOn, stringResource(R.string.locating)) }
                         state.entries.isEmpty() -> item(key = 1) { Hint(Icons.Filled.LocationOn, stringResource(R.string.no_facilities)) }
                     }
+                    if (locationFirst) notice()
                     items(state.entries, key = { it.key }) { e ->
                         FacilityCard(
                             e, heading, e.key in state.expanded,

@@ -1,1 +1,3 @@
 L'app ora si chiama Aiutami. Si installa a parte rispetto alle versioni di prova precedenti: disinstalla quelle, poi aggiungi di nuovo preferiti, impostazioni e tessere sanitarie
+L'avviso sulle tessere sanitarie resta sopra l'elenco finché non lo chiudi o non leggi una tessera
+Dopo aver letto la tua tessera, l'app chiede se consentire le notifiche a schermo intero, con cui i dati medici si aprono da soli all'arrivo
