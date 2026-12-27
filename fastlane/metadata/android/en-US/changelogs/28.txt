@@ -1,0 +1,2 @@
+First public version, for testing: emergency rooms nearby with their direction, live crowding in much of Italy, less crowded alternatives, bookmarks, a page with whom to call, medical info on arrival, health cards read over NFC
+Earlier test versions, called AiutaMi, don't update to this one: uninstall them

@@ -1,0 +1,2 @@
+Prima versione pubblica, di prova: pronto soccorso vicini con la direzione, affollamento in tempo reale in gran parte d'Italia, alternative meno affollate, preferiti, una pagina con chi chiamare, dati medici all'arrivo, tessere sanitarie lette via NFC
+Le versioni di prova precedenti, chiamate AiutaMi, non si aggiornano a questa: disinstallale
