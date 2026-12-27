@@ -2,7 +2,7 @@
 
 ## Code
 
-AiutaMi is free software: you can redistribute it and/or modify it under the terms of the GNU
+Aiutami is free software: you can redistribute it and/or modify it under the terms of the GNU
 General Public License as published by the Free Software Foundation, either version 3 of the
 License, or (at your option) any later version. See [LICENSE](LICENSE).
 
@@ -40,4 +40,4 @@ These files are shared under the Open Database License.
 - `app/debug.keystore` is a throwaway debug signing key (password `android`), committed so that
   debug builds made anywhere can update each other. Release builds use a separate, private key.
 - Names of regions, health services and hospitals are used only to say where data comes from and
-  what it's about; AiutaMi isn't affiliated with any of them.
+  what it's about; Aiutami isn't affiliated with any of them.

@@ -36,7 +36,7 @@ object WebHttp : Http {
         try {
             c.connectTimeout = 10_000
             c.readTimeout = 20_000
-            c.setRequestProperty("User-Agent", "AiutaMi/${BuildConfig.VERSION_NAME}")
+            c.setRequestProperty("User-Agent", "Aiutami/${BuildConfig.VERSION_NAME}")
             for ((k, v) in request.headers) c.setRequestProperty(k, v)
             request.body?.let {
                 val bytes = it.toByteArray()

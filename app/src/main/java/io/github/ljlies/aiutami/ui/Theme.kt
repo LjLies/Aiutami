@@ -56,6 +56,6 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun AiutaMiTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun AiutamiTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, content = content)
 }
