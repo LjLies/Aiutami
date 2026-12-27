@@ -201,8 +201,15 @@ class CardTest {
             compose.waitUntil(10_000) { !isThere("Scan your health card too") }
         }
         assertFalse(Settings(app).cardNotice)
-        ActivityScenario.launch(MainActivity::class.java).use {
-            waitFor("Finding where you are")
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            // From then on it would show, with or without a position from another test
+            compose.waitUntil(10_000) { scenario.scans { it.on.value } == true && isThere("Closest") }
+            var ready = false
+            compose.waitUntil(10_000) {
+                scenario.onActivity { ready = ViewModelProvider(it)[AppViewModel::class.java].state.value.ready }
+                ready
+            }
+            compose.waitForIdle()
             assertFalse(isThere("Scan your health card too"))
         }
     }

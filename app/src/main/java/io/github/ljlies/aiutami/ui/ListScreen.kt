@@ -218,7 +218,7 @@ fun ListScreen(
                     // Asking for the location comes first, and is all that there is: there's room for a larger notice
                     val locationFirst = !hasPermission
                     val notice: LazyListScope.() -> Unit = {
-                        if (cardNotice && cardScan != null) item(key = 3) {
+                        if (cardNotice) item(key = 3) {
                             ScanPrompt(nfc = true, cardScan, big = locationFirst, R.string.card_first, if (locationFirst) R.string.card_first_text else R.string.card_first_short, actions.onNoCardNotice)
                         }
                     }
