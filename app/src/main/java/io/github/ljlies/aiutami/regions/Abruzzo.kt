@@ -45,7 +45,7 @@ class Abruzzo private constructor(override val id: String, override val publishe
         /** Of Chieti's, which are listed by town: Guardiagrele, Gissi and Casoli */
         private val FIRST_AID = setOf("130031-PS", "130033-PS", "130034-PS")
 
-        private const val BOUNDARY = "AiutaMi-form"
+        private const val BOUNDARY = "Aiutami-form"
         private val FORM = mapOf("serviceName" to "PortaleAslService", "methodName" to "getSituazionePS", "parametri" to "{}").entries.joinToString("") { (name, value) ->
             "--$BOUNDARY\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n"
         } + "--$BOUNDARY--\r\n"

@@ -1,0 +1,1 @@
+The app is now called Aiutami. It installs separately from the earlier test versions: uninstall those, then add bookmarks, settings and health cards again

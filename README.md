@@ -1,9 +1,9 @@
-# AiutaMi
+# Aiutami
 
 The emergency rooms around you in Italy, how crowded they are and which way to go (Android,
 English and Italian).
 
-> In an emergency call 112. AiutaMi is an independent project, not affiliated with any region,
+> In an emergency call 112. Aiutami is an independent project, not affiliated with any region,
 > health service or hospital, and gives no medical advice.
 
 <p>
@@ -18,8 +18,8 @@ English and Italian).
 - **F-Droid:** add the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository by opening
   [this link](https://fdroid.link/#https://ljlies.github.io/LjL-Droid/repo?fingerprint=A54E24739F3816E0BDD8DCBF87FB3B72E744462E4E4E8DE1A5914713F6190DE0)
   on the phone.
-- **APK:** download `AiutaMi-<version>.apk` from the
-  [releases](https://github.com/LjLies/AiutaMi2/releases).
+- **APK:** download `Aiutami-<version>.apk` from the
+  [releases](https://github.com/LjLies/Aiutami/releases).
 
 Android 8.0 or later is needed.
 
@@ -144,7 +144,7 @@ number of nearly all of them, usually the hospital's switchboard.
   emergency room's position.
 - **Medical info on arrival** uses your precise location, also while the app isn't on screen, until you
   arrive, you cancel it or four hours pass, and notifications to open the info. After that it checks now and
-  then, without GPS, whether you've left the hospital, and with GPS for a moment if you swipe the notification away. AiutaMi can't read
+  then, without GPS, whether you've left the hospital, and with GPS for a moment if you swipe the notification away. Aiutami can't read
   the info, or tell whether it's filled in. Whoever holds the phone can see it, as from the lock screen's
   emergency button.
 - **Health cards** are read without their PIN, which the app never asks for, and only if they can be read without

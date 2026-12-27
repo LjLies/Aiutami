@@ -11,7 +11,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import io.github.ljlies.aiutami.medical.CardScanner
 import io.github.ljlies.aiutami.medical.Scans
-import io.github.ljlies.aiutami.ui.AiutaMiTheme
+import io.github.ljlies.aiutami.ui.AiutamiTheme
 import io.github.ljlies.aiutami.ui.AppRoot
 
 class MainActivity : AppCompatActivity() {
@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         scanner = CardScanner(this, scans)
-        setContent { AiutaMiTheme { AppRoot(model, scans) } }
+        setContent { AiutamiTheme { AppRoot(model, scans) } }
         open(intent)
     }
 

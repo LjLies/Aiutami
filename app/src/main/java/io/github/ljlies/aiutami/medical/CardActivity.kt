@@ -13,7 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import io.github.ljlies.aiutami.ui.AiutaMiTheme
+import io.github.ljlies.aiutami.ui.AiutamiTheme
 import io.github.ljlies.aiutami.ui.ArrivedScreen
 import kotlinx.coroutines.launch
 
@@ -35,7 +35,7 @@ class CardActivity : ComponentActivity() {
         lifecycleScope.launch { ArrivalService.card.collect { if (it == null) finish() } }
         setContent {
             val card by ArrivalService.card.collectAsStateWithLifecycle()
-            AiutaMiTheme {
+            AiutamiTheme {
                 card?.let {
                     ArrivedScreen(it, example = it === ArrivalService.EXAMPLE, onInfo = { MedicalInfo.open(this, back = true) }, onSay = { ArrivalService.sayAgain(this) }, onClose = ::finish)
                 }

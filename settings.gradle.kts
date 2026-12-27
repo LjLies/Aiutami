@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AiutaMi"
+rootProject.name = "Aiutami"
 include(":app")
