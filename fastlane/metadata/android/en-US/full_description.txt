@@ -20,4 +20,4 @@ Crowding is a rough guide: regions measure it differently, and where they only p
 
 Your location stays on the phone, and so do the health cards, encrypted: they show after unlocking or, for your own if you choose so, on arrival at the emergency room. The live services are asked for a whole region or province, and in Lombardy also for each emergency room you see in the list. Lazio's data comes from Microsoft's servers (Power BI). For some areas, and when a service doesn't answer, the app asks prontosoccorsi.it, an independent site that collects the health services' figures.
 
-AiutaMi isn't affiliated with any region, health service or hospital.
+Aiutami isn't affiliated with any region, health service or hospital.

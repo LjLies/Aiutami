@@ -45,7 +45,7 @@ import io.github.ljlies.aiutami.regions.Regions
 import io.github.ljlies.aiutami.regions.Trentino
 import io.github.ljlies.aiutami.ui.ArrivedScreen
 import io.github.ljlies.aiutami.ui.AboutScreen
-import io.github.ljlies.aiutami.ui.AiutaMiTheme
+import io.github.ljlies.aiutami.ui.AiutamiTheme
 import io.github.ljlies.aiutami.ui.ArrivalSettings
 import io.github.ljlies.aiutami.ui.CardList
 import io.github.ljlies.aiutami.ui.EmergencyScreen
@@ -78,7 +78,7 @@ class ScreenshotTest {
 
     private fun shoot(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
-        compose.setContent { AiutaMiTheme(dark = dark) { Box { content() } } }
+        compose.setContent { AiutamiTheme(dark = dark) { Box { content() } } }
         compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
         val file = File(System.getProperty("screenshots")!!, "$name.png").apply { parentFile!!.mkdirs() }

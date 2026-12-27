@@ -48,7 +48,7 @@
         android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AiutaMi"
+        android:theme="@style/Theme.Aiutami"
         tools:targetApi="33">
 
         <!-- One only: opened from Android's list of NFC apps, it would otherwise be a second one, in that list's task -->

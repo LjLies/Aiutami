@@ -20,4 +20,4 @@ L'affollamento è un'indicazione approssimativa: le regioni lo misurano in modi 
 
 La tua posizione resta sul telefono, e così le tessere sanitarie, cifrate: si vedono dopo averlo sbloccato oppure, la tua e solo se vuoi, all'arrivo al pronto soccorso. Ai servizi in tempo reale l'app chiede una regione o una provincia intera, e in Lombardia anche ogni pronto soccorso che vedi nell'elenco. I dati del Lazio arrivano dai server di Microsoft (Power BI). Per alcune zone, e quando un servizio non risponde, l'app chiede a prontosoccorsi.it, un sito indipendente che raccoglie i dati delle aziende sanitarie.
 
-AiutaMi non è affiliata a nessuna regione, azienda sanitaria o ospedale.
+Aiutami non è affiliata a nessuna regione, azienda sanitaria o ospedale.

@@ -1,4 +1,4 @@
-# Building AiutaMi
+# Building Aiutami
 
 The build requires JDK 17+ and the Android SDK with platform 37.2 (`platforms;android-37.2`).
 
