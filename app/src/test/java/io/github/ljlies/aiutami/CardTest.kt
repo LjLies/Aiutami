@@ -3,6 +3,7 @@
 
 package io.github.ljlies.aiutami
 
+import android.Manifest
 import android.app.Application
 import android.app.KeyguardManager
 import android.content.Context
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
@@ -176,6 +178,78 @@ class CardTest {
             scenario.scans { it.add(anna) }
             compose.waitUntil(10_000) { compose.onAllNodes(hasText("find it again in Settings", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         }
+    }
+
+    private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    private fun isThere(text: String) = compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    /** Overlooked while giving the location, it's still there afterwards, until it's closed for good. */
+    @Test
+    fun advertisedUntilClosed() {
+        shadowOf(app.packageManager).setSystemFeature(PackageManager.FEATURE_NFC, true)
+        shadowOf(NfcAdapter.getDefaultAdapter(app)).setEnabled(true)
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        repeat(2) {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                waitFor("Scan your health card too")
+                assertFalse(isThere("Allow location"))
+            }
+        }
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitFor("Scan your health card too")
+            compose.onNodeWithContentDescription("Don't show again").performClick()
+            compose.waitUntil(10_000) { !isThere("Scan your health card too") }
+        }
+        assertFalse(Settings(app).cardNotice)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitFor("Finding where you are")
+            assertFalse(isThere("Scan your health card too"))
+        }
+    }
+
+    private fun scanned(answer: String, then: () -> Unit) {
+        installMedicalInfo()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.scans { it.add(anna.copy(mine = false)) }
+            waitFor("is it you?")
+            assertFalse("one question at a time", isThere("open by itself?"))
+            compose.onNodeWithText(answer).performClick()
+            waitFor(anna.taxCode)
+            compose.waitForIdle()
+            then()
+        }
+    }
+
+    /** Here Android doesn't allow it, unless it's from before there was that permission. */
+    @Test
+    fun asksForFullScreen() {
+        scanned("Yes, it's me") {
+            compose.onNodeWithText("Open the setting").performClick()
+            compose.waitForIdle()
+            assertEquals(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, shadowOf(app).nextStartedActivity.action)
+            assertFalse(isThere("open by itself?"))
+        }
+    }
+
+    @Test
+    fun fullScreenDeclined() {
+        scanned("Yes, it's me") {
+            compose.onNodeWithText("Not now").performClick()
+            compose.waitForIdle()
+            assertFalse(isThere("open by itself?"))
+            assertNull(shadowOf(app).nextStartedActivity)
+        }
+    }
+
+    @Test
+    fun fullScreenOnlyForTheOwner() {
+        scanned("No") { assertFalse(isThere("open by itself?")) }
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun fullScreenAllowedAlready() {
+        scanned("Yes, it's me") { assertFalse(isThere("open by itself?")) }
     }
 
     private fun trial() = Robolectric.buildService(ArrivalService::class.java).create().also {

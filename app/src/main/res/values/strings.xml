@@ -180,6 +180,12 @@
     <string name="card_first_text">Hold it against the back of the phone, now or later: AiutaMi keeps its codice fiscale and number for when you don\'t have it with you. You\'ll find it in Settings, under Health cards.</string>
     <string name="cards_where">You\'ll find it again in Settings, under Health cards, or from the 112 Emergency page.</string>
     <string name="card_kept">Card read: %1$s</string>
+    <string name="card_first_short">Hold it against the back of the phone, now or later: its codice fiscale and number stay in Settings, for when you don\'t have it with you.</string>
+    <string name="dismiss">Don\'t show again</string>
+    <string name="locked_title">Let the info open by itself?</string>
+    <string name="locked_text">On arrival at an emergency room, this phone\'s screen may stay off and the staff may not notice the info. If you allow full-screen notifications, the screen turns on and shows your medical info and this card, even while the phone is locked.</string>
+    <string name="locked_allow">Open the setting</string>
+    <string name="locked_no">Not now</string>
     <string name="card_whose">%1$s: is it you?</string>
     <string name="card_whose_text">If so, when this phone shows your medical info on arrival at an emergency room, it will let the staff see this card too, without unlocking. Anywhere else, and for other people\'s cards, the phone has to be unlocked.</string>
     <string name="card_mine">It\'s mine: on arrival at an emergency room, show it without unlocking</string>

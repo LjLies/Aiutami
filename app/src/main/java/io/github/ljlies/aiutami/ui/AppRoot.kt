@@ -106,6 +106,7 @@ fun AppRoot(vm: AppViewModel, scans: Scans) {
     val settings = remember { Settings(context) }
     val cards = remember { CardStore(context) }
     var patient by remember { mutableStateOf(settings.patient) }
+    var cardNotice by remember { mutableStateOf(settings.cardNotice) }
     fun navigate(f: Facility) = when {
         !medicalInfo || !f.placed || f.key == destination || patient == Patient.NEVER -> context.navigateTo(f)
         patient == Patient.ALWAYS -> askArrival(Catalogue.format(f))
@@ -182,9 +183,13 @@ fun AppRoot(vm: AppViewModel, scans: Scans) {
                         onSort = vm::setSort, onFilter = vm::setFilter, onSaved = vm::setSaved, onQuery = vm::search,
                         onToggle = vm::toggle, onOpen = vm::open, onBookmark = vm::bookmark, onRefresh = vm::refresh, onFurther = vm::setFurther,
                         onNavigate = { navigate(it.facility) }, onNoArrival = { ArrivalService.stop(context) },
+                        onNoCardNotice = {
+                            settings.cardNotice = false
+                            cardNotice = false
+                        },
                     )
                 },
-                cardScan = if (nfcOn == true && !cards.any) scan else null,
+                cardScan = if (cardNotice && nfcOn == true && !cards.any) scan else null,
             )
             Screen.EMERGENCY -> EmergencyScreen(
                 onBack = { screen = Screen.MAIN }, onAmbulance = { ambulance() },

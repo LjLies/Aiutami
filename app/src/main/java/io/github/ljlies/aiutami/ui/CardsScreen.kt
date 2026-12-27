@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,12 +43,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Contactless
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -61,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ljlies.aiutami.R
+import io.github.ljlies.aiutami.medical.ArrivalService
 import io.github.ljlies.aiutami.medical.CardStore
 import io.github.ljlies.aiutami.medical.HealthCard
 import io.github.ljlies.aiutami.medical.Scan
@@ -114,6 +120,8 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
     val saving = remember { Mutex() }
     /** The first card has just been read */
     var first by remember { mutableStateOf(false) }
+    /** The owner's card has just been read, but on arrival the screen may stay off */
+    var askLocked by rememberSaveable { mutableStateOf(false) }
     val on by scans.on.collectAsStateWithLifecycle()
 
     Secret()
@@ -167,7 +175,10 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
         val all = cards ?: return
         read?.let(scans::done)
         if (all.isEmpty()) first = true
-        save(all.with(card))
+        val now = all.with(card)
+        save(now)
+        // The others' cards don't show on arrival
+        if (arrival && now.any { it.mine && it.taxCode == card.taxCode } && !ArrivalService.opensWhenLocked(context)) askLocked = true
         // It may be there already, or out of sight
         Toast.makeText(context, resources.getString(R.string.card_kept, card.name + " " + card.surname), Toast.LENGTH_SHORT).show()
     }
@@ -192,7 +203,10 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
         ),
         first,
     )
-    read?.takeIf { cards != null && arrival && !known }?.let { card ->
+    val whose = read?.takeIf { cards != null && arrival && !known }
+    // One question at a time, if another card has been read meanwhile
+    if (askLocked && whose == null && Build.VERSION.SDK_INT >= 34) LockedDialog { askLocked = false }
+    whose?.let { card ->
         AlertDialog(
             onDismissRequest = { scans.done(card) },
             title = { Text(stringResource(R.string.card_whose, card.name + " " + card.surname)) },
@@ -201,6 +215,25 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
             dismissButton = { FilledTonalButton(onClick = { keep(card) }) { Text(stringResource(R.string.patient_no)) } },
         )
     }
+}
+
+/** Android has a page for this permission, instead of a question of its own. */
+@RequiresApi(34)
+@Composable
+internal fun LockedDialog(onDone: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text(stringResource(R.string.locked_title)) },
+        text = { Text(stringResource(R.string.locked_text)) },
+        confirmButton = {
+            Button(onClick = {
+                onDone()
+                context.open(ArrivalService.lockedSetting(context), R.string.settings_locked_none)
+            }) { Text(stringResource(R.string.locked_allow)) }
+        },
+        dismissButton = { FilledTonalButton(onClick = onDone) { Text(stringResource(R.string.locked_no)) } },
+    )
 }
 
 class CardActions(
@@ -358,9 +391,12 @@ private fun DoctorDialog(card: HealthCard, onDismiss: () -> Unit, onDone: (Healt
     )
 }
 
-/** Cards are read as long as the page is open, so there's nothing to tap. [big], with a circle that breathes, if none has been read yet. */
+/**
+ * Cards are read as long as the page is open, so there's nothing to tap. [big], with a circle that breathes, if
+ * none has been read yet. With [onDismiss], it can be closed.
+ */
 @Composable
-internal fun ScanPrompt(nfc: Boolean?, scan: Scan, big: Boolean, title: Int = R.string.card_scan, hint: Int = R.string.card_hold) = SoftCard {
+internal fun ScanPrompt(nfc: Boolean?, scan: Scan, big: Boolean, title: Int = R.string.card_scan, hint: Int = R.string.card_hold, onDismiss: (() -> Unit)? = null) = SoftCard {
     val context = LocalContext.current
     val text = stringResource(when {
         nfc == null -> R.string.card_no_nfc
@@ -371,27 +407,35 @@ internal fun ScanPrompt(nfc: Boolean?, scan: Scan, big: Boolean, title: Int = R.
         else -> hint
     })
     val spoken = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    if (big && nfc == true) Column(
-        Modifier.fillMaxWidth().padding(vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        val breath by rememberInfiniteTransition(label = "breath").animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "size")
-        Box(
-            // Only drawn again, not laid out
-            Modifier.size(140.dp).graphicsLayer {
-                scaleX = breath
-                scaleY = breath
-            }.background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Outlined.Contactless, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
-        Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(text, spoken, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-    } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Contactless, null, tint = MaterialTheme.colorScheme.primary)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(text, spoken)
+    val close: @Composable (Modifier) -> Unit = { modifier ->
+        onDismiss?.let { IconButton(onClick = it, modifier = modifier) { Icon(Icons.Filled.Close, stringResource(R.string.dismiss)) } }
+    }
+    if (big && nfc == true) Box {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            val breath by rememberInfiniteTransition(label = "breath").animateFloat(1f, 1.08f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "size")
+            Box(
+                // Only drawn again, not laid out
+                Modifier.size(140.dp).graphicsLayer {
+                    scaleX = breath
+                    scaleY = breath
+                }.background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Outlined.Contactless, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
+            Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(text, spoken, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
+        // In the corner, where the card's own margin would keep it too far in
+        close(Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-12).dp))
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Contactless, null, tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            close(Modifier.offset(x = 12.dp))
+        }
+        Text(text, spoken, style = MaterialTheme.typography.bodyMedium)
     }
     if (nfc == false) FilledTonalButton(onClick = { context.open(Intent(Settings.ACTION_NFC_SETTINGS), R.string.settings_locked_none) }) { Text(stringResource(R.string.card_nfc_settings)) }
     else if (nfc == true && scan == Scan.READING) LinearProgressIndicator(Modifier.fillMaxWidth())
