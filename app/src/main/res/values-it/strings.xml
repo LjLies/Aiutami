@@ -189,6 +189,7 @@
     <string name="card_whose_text">Se sì, quando questo telefono mostra i tuoi dati medici all\'arrivo a un pronto soccorso, il personale potrà vedere anche questa tessera, senza sbloccarlo. Altrove, e per le tessere di altre persone, bisogna sbloccare il telefono.</string>
     <string name="card_mine">È la mia: all\'arrivo a un pronto soccorso, mostrala senza sbloccare</string>
     <string name="card_tax_code">Codice fiscale</string>
+    <string name="card_barcode">Codice a barre del codice fiscale</string>
     <string name="card_born">Data di nascita</string>
     <string name="card_number">Numero della tessera</string>
     <string name="card_expires">Valida fino al</string>

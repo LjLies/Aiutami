@@ -8,7 +8,7 @@
 <li>Specialised emergency rooms (paediatric, obstetric, eyes and others) can be hidden or picked by speciality.</li>
 <li>A page says whom to call in an emergency, and when it isn't one.</li>
 <li>If you're the patient, the phone can show the medical info kept in Android when you reach the emergency room, even if locked, and announce it aloud in Italian. This needs a phone with Android's own emergency info screen.</li>
-<li>It can read Italian health cards (TS-CNS) over NFC, without the PIN, and keep the name, codice fiscale and card number for when the card isn't at hand. Not all cards can be read without contact.</li>
+<li>It can read Italian health cards (TS-CNS) over NFC, without the PIN, and keep the name, codice fiscale and card number for when the card isn't at hand. It shows the codice fiscale as a barcode too, like the one on the card. Not all cards can be read without contact.</li>
 <li>Bookmarks, and a search over all of Italy by hospital or town.</li>
 </ul>
 

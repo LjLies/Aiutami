@@ -147,6 +147,8 @@ class ScreenshotTest {
     )
     @Test @Config(qualifiers = "it-rIT-w360dp-h1100dp-xhdpi")
     fun cardsItalian() = shoot("cards-it") { CardList(cards, false, false, true, true, Scan.WAITING, {}, first = true) }
+    @Test @Config(qualifiers = "w360dp-h1100dp-xhdpi")
+    fun cardsDark() = shoot("cards-dark", dark = true) { CardList(cards, false, false, true, true, Scan.WAITING, {}) }
     @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
     fun cardsFirst() = shoot("cards-first-it") {
         CardList(listOf(cards[0].copy(doctor = "", doctorPhone = "", doctorPhone2 = "")), false, false, true, true, Scan.WAITING, {}, first = true)

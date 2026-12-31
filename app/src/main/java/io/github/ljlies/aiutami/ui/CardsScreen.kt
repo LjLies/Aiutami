@@ -23,6 +23,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,10 +33,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -69,12 +72,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -87,6 +95,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ljlies.aiutami.R
 import io.github.ljlies.aiutami.medical.ArrivalService
 import io.github.ljlies.aiutami.medical.CardStore
+import io.github.ljlies.aiutami.medical.Code39
 import io.github.ljlies.aiutami.medical.HealthCard
 import io.github.ljlies.aiutami.medical.Scan
 import io.github.ljlies.aiutami.medical.Scans
@@ -337,6 +346,7 @@ internal fun CardView(card: HealthCard, dial: Boolean = true, more: @Composable 
     Labelled(stringResource(R.string.card_tax_code)) {
         Text(card.taxCode, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
     }
+    Barcode(card.taxCode)
     card.born?.let { Labelled(stringResource(R.string.card_born)) { Text(it.format(DATE) + if (card.sex.isEmpty()) "" else " · " + card.sex) } }
     if (card.number.isNotEmpty()) Labelled(stringResource(R.string.card_number)) { Text(card.number, fontFamily = FontFamily.Monospace) }
     card.expires?.let {
@@ -357,6 +367,21 @@ internal fun CardView(card: HealthCard, dial: Boolean = true, more: @Composable 
         }
     }
     more()
+}
+
+/** The one on the back of the card, that pharmacies scan. Black on white in the dark theme too, for the scanners. */
+@Composable
+private fun Barcode(taxCode: String) {
+    val description = stringResource(R.string.card_barcode)
+    Canvas(
+        Modifier.widthIn(max = 420.dp).fillMaxWidth().height(80.dp).clip(MaterialTheme.shapes.small).background(Color.White)
+            .semantics { contentDescription = description },
+    ) {
+        val margin = 8.dp.toPx()
+        for (bar in Code39.bars(taxCode, size.width.toInt())) {
+            drawRect(Color.Black, Offset(bar.first.toFloat(), margin), Size(bar.count().toFloat(), size.height - 2 * margin))
+        }
+    }
 }
 
 @Composable
