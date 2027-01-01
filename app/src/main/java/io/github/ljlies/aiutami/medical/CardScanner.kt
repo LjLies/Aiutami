@@ -13,15 +13,19 @@ import android.nfc.tech.IsoDep
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
 import java.io.IOException
 import java.util.concurrent.Executors
 
 enum class Scan { WAITING, READING, LOST, OTHER_CARD }
 
-/** Where reading a card is at. It outlives the activity, but isn't saved anywhere. */
+/** Where reading a card is at, and the cards while they're shown. It outlives the activity, but isn't saved anywhere. */
 class Scans : ViewModel() {
     val state = MutableStateFlow(Scan.WAITING)
     /** The cards just read, until each is kept or left alone: there can be several before unlocking */
@@ -32,6 +36,11 @@ class Scans : ViewModel() {
     val wanted = MutableStateFlow(false)
     /** Whether NFC is on; null if it isn't known yet */
     val on = MutableStateFlow<Boolean?>(null)
+
+    /** All the cards, from unlocking them until their page or the app is left; null while locked. Here so that turning the phone doesn't lock them. */
+    var unlocked by mutableStateOf<List<HealthCard>?>(null)
+    /** One change at a time, in order */
+    val saving = Mutex()
 
     fun add(card: HealthCard) {
         cards.update { all -> all.filter { it.taxCode != card.taxCode } + card }

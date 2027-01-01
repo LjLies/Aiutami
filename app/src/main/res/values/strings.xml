@@ -191,6 +191,7 @@
     <string name="card_whose_text">If so, when this phone shows your medical info on arrival at an emergency room, it will let the staff see this card too, without unlocking. Anywhere else, and for other people\'s cards, the phone has to be unlocked.</string>
     <string name="card_mine">It\'s mine: on arrival at an emergency room, show it without unlocking</string>
     <string name="card_tax_code">Codice fiscale</string>
+    <string name="card_barcode">Barcode of the codice fiscale</string>
     <string name="card_born">Born</string>
     <string name="card_number">Card number</string>
     <string name="card_expires">Valid until</string>

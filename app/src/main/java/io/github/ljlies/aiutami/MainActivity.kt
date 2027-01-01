@@ -47,6 +47,12 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    /** Out of sight, the health cards lock again, but not if the phone is only being turned */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) scans.unlocked = null
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         scanner.close()

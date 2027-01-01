@@ -60,8 +60,9 @@ permission is missing. All this only appears on phones that have Android's own e
 
 **Health cards**, in Settings, reads Italian health cards (TS-CNS) over NFC: hold one against the back of the
 phone, on any of the app's screens, or with the app closed to open it. Its holder's name, codice fiscale, date
-of birth, card number and expiry date stay in the app for when the card isn't at hand. You can add the family
-doctor's name and phone numbers. The page asks for your fingerprint or the phone's PIN; once there's a card, it
+of birth, card number and expiry date stay in the app for when the card isn't at hand, with the same barcode as
+on the back of the card, which pharmacies and doctors' offices can scan instead of typing the codice fiscale.
+You can add the family doctor's name and phone numbers. The page asks for your fingerprint or the phone's PIN; once there's a card, it
 also opens from **112 Emergency**. If you say that a card is yours, the notification on arrival opens a page
 with the card and a button for the medical info, without unlocking the phone. What the staff see there is in
 Italian, whatever the app's language. Trying it out from Settings shows an invented card.

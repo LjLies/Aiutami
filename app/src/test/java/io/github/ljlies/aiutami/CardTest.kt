@@ -421,10 +421,44 @@ class CardTest {
         }
     }
 
+    /** Turning the phone asks nothing again; leaving the app does, also if it was turned before */
+    @Test
+    @Config(sdk = [29])
+    fun turned() {
+        CardStore(app).save(listOf(anna))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            openCards()
+            compose.waitUntil(10_000) { compose.onAllNodes(hasText(anna.taxCode)).fetchSemanticsNodes().isNotEmpty() }
+            shadowOf(app.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true)
+            shadowOf(app.getSystemService(KeyguardManager::class.java)).setIsKeyguardSecure(true)
+            scenario.recreate()
+            compose.waitForIdle()
+            compose.onNodeWithText(anna.taxCode).assertIsDisplayed()
+            assertNull(shadowOf(app).nextStartedActivity)
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.waitForIdle()
+            assertTrue(compose.onAllNodesWithText(anna.taxCode).fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithText("Unlock").assertIsDisplayed()
+        }
+    }
+
+    /** Going back from the page locks them too */
+    @Test
+    fun leftThePage() {
+        CardStore(app).save(listOf(anna))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            openCards()
+            compose.waitUntil(10_000) { scenario.scans { it.unlocked } != null }
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            compose.waitUntil(10_000) { scenario.scans { it.unlocked } == null }
+        }
+    }
+
     private fun <T> ActivityScenario<MainActivity>.scans(use: (Scans) -> T): T {
-        var result: T? = null
-        onActivity { result = use(ViewModelProvider(it)[Scans::class.java]) }
-        return result!!
+        var result: Result<T>? = null
+        onActivity { result = runCatching { use(ViewModelProvider(it)[Scans::class.java]) } }
+        return result!!.getOrThrow()
     }
 
     /** A card held to the phone on any screen, of somebody already there and then of somebody new */
@@ -452,7 +486,11 @@ class CardTest {
                 it.add(anna)
                 it.add(ugo)
             }
-            compose.waitUntil(10_000) { CardStore(app).load() == listOf(anna, ugo) }
+            compose.waitUntil(10_000) {
+                // The second one is saved from the main thread, after the first
+                shadowOf(Looper.getMainLooper()).idle()
+                CardStore(app).load() == listOf(anna, ugo)
+            }
             assertTrue(scenario.scans { it.cards.value }.isEmpty())
         }
     }

@@ -8,7 +8,7 @@
 <li>I pronto soccorso specialistici (pediatrici, ostetrici, oculistici e altri) si possono nascondere o scegliere per specialità.</li>
 <li>Una pagina dice chi chiamare in un'emergenza, e quando non lo è.</li>
 <li>Se il paziente sei tu, il telefono può mostrare i dati medici salvati in Android quando arrivi al pronto soccorso, anche se è bloccato, e annunciarli ad alta voce in italiano. Serve un telefono con la schermata delle informazioni di emergenza di Android.</li>
-<li>Può leggere le tessere sanitarie (TS-CNS) via NFC, senza PIN, e tenere nome, codice fiscale e numero per quando non hai la tessera con te. Non tutte le tessere si possono leggere senza contatto.</li>
+<li>Può leggere le tessere sanitarie (TS-CNS) via NFC, senza PIN, e tenere nome, codice fiscale e numero per quando non hai la tessera con te. Mostra il codice fiscale anche come codice a barre, come quello sulla tessera. Non tutte le tessere si possono leggere senza contatto.</li>
 <li>Preferiti, e una ricerca in tutta Italia per ospedale o comune.</li>
 </ul>
 

@@ -147,6 +147,8 @@ class ScreenshotTest {
     )
     @Test @Config(qualifiers = "it-rIT-w360dp-h1100dp-xhdpi")
     fun cardsItalian() = shoot("cards-it") { CardList(cards, false, false, true, true, Scan.WAITING, {}, first = true) }
+    @Test @Config(qualifiers = "w360dp-h1100dp-xhdpi")
+    fun cardsDark() = shoot("cards-dark", dark = true) { CardList(cards, false, false, true, true, Scan.WAITING, {}) }
     @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
     fun cardsFirst() = shoot("cards-first-it") {
         CardList(listOf(cards[0].copy(doctor = "", doctorPhone = "", doctorPhone2 = "")), false, false, true, true, Scan.WAITING, {}, first = true)
@@ -163,6 +165,10 @@ class ScreenshotTest {
     }
     @Test @Config(qualifiers = "it-rIT-w360dp-h740dp-xhdpi")
     fun cardArrived() = shoot("card-arrived") { ArrivedScreen(cards[0], false, {}, {}, {}) }
+    @Test @Config(qualifiers = "it-rIT-w640dp-h360dp-land-xhdpi")
+    fun cardArrivedWide() = shoot("card-arrived-wide") { ArrivedScreen(cards[0], false, {}, {}, {}) }
+    @Test @Config(qualifiers = "it-rIT-w800dp-h360dp-land-xhdpi")
+    fun cardsWide() = shoot("cards-wide") { CardList(cards, false, false, true, true, Scan.WAITING, {}) }
     @Test fun trentoOpen() = shoot("trento-open") { List(trento(0)) }
     @Test @Config(qualifiers = "it-rIT-w411dp-h891dp-xhdpi")
     fun trentoItalian() = shoot("altoadige-open-it", dark = true) { List(trento(8), scroll = 8) }

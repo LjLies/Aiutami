@@ -23,19 +23,23 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -69,12 +73,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -82,11 +91,12 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import io.github.ljlies.aiutami.R
 import io.github.ljlies.aiutami.medical.ArrivalService
 import io.github.ljlies.aiutami.medical.CardStore
+import io.github.ljlies.aiutami.medical.Code39
 import io.github.ljlies.aiutami.medical.HealthCard
 import io.github.ljlies.aiutami.medical.Scan
 import io.github.ljlies.aiutami.medical.Scans
@@ -94,7 +104,6 @@ import io.github.ljlies.aiutami.medical.replaced
 import io.github.ljlies.aiutami.medical.with
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -108,18 +117,20 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val activity = LocalActivity.current
     /** null while locked */
-    var cards by remember { mutableStateOf(if (store.any) null else emptyList<HealthCard>()) }
-    var unreadable by remember { mutableStateOf(false) }
+    var cards by scans::unlocked
+    // Nothing to unlock
+    if (cards == null && !store.any) cards = emptyList()
+    var unreadable by rememberSaveable { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     val scan by scans.state.collectAsStateWithLifecycle()
     val waiting by scans.cards.collectAsStateWithLifecycle()
     val read = waiting.firstOrNull()
     val count by scans.count.collectAsStateWithLifecycle()
-    val saving = remember { Mutex() }
     /** The first card has just been read */
-    var first by remember { mutableStateOf(false) }
+    var first by rememberSaveable { mutableStateOf(false) }
     /** The owner's card has just been read, but on arrival the screen may stay off */
     var askLocked by rememberSaveable { mutableStateOf(false) }
     val on by scans.on.collectAsStateWithLifecycle()
@@ -138,8 +149,9 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
         // Shown at once, as another change can come before it's saved
         val before = cards
         cards = all
-        scope.launch {
-            saving.withLock { failed = !withContext(Dispatchers.IO) { store.save(all) } }
+        // Not cut short if the phone is turned
+        scans.viewModelScope.launch {
+            scans.saving.withLock { failed = !withContext(Dispatchers.IO) { store.save(all) } }
             if (failed && cards != null) cards = before
         }
     }
@@ -184,10 +196,9 @@ fun CardsScreen(store: CardStore, scans: Scans, arrival: Boolean, onBack: () -> 
     }
     val known = read?.let { card -> cards.orEmpty().any { it.taxCode == card.taxCode } } == true
     LaunchedEffect(read, cards != null) { read?.let { if (!arrival || known) keep(it) } }
-    LifecycleStartEffect(Unit) {
-        onStopOrDispose {
-            if (store.any) cards = null
-        }
+    // On leaving the page; MainActivity does it on leaving the app
+    DisposableEffect(Unit) {
+        onDispose { if (activity?.isChangingConfigurations != true) cards = null }
     }
 
     CardList(
@@ -333,9 +344,24 @@ internal fun CardList(
 @Composable
 internal fun CardView(card: HealthCard, dial: Boolean = true, more: @Composable () -> Unit = {}) = SoftCard {
     val context = LocalContext.current
-    Text(card.surname + " " + card.name, style = MaterialTheme.typography.titleLarge)
-    Labelled(stringResource(R.string.card_tax_code)) {
-        Text(card.taxCode, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val who: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(card.surname + " " + card.name, style = MaterialTheme.typography.titleLarge)
+                Labelled(stringResource(R.string.card_tax_code)) {
+                    Text(card.taxCode, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
+                }
+            }
+        }
+        // Side by side on a phone held horizontally, which is too low for one above the other
+        val code = (maxWidth / 2).coerceIn(288.dp, 420.dp)
+        if (maxWidth >= 540.dp) Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            who(Modifier.weight(1f))
+            Barcode(card.taxCode, Modifier.width(code))
+        } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            who(Modifier)
+            Barcode(card.taxCode, Modifier.widthIn(max = 420.dp).fillMaxWidth())
+        }
     }
     card.born?.let { Labelled(stringResource(R.string.card_born)) { Text(it.format(DATE) + if (card.sex.isEmpty()) "" else " · " + card.sex) } }
     if (card.number.isNotEmpty()) Labelled(stringResource(R.string.card_number)) { Text(card.number, fontFamily = FontFamily.Monospace) }
@@ -357,6 +383,21 @@ internal fun CardView(card: HealthCard, dial: Boolean = true, more: @Composable 
         }
     }
     more()
+}
+
+/** The one on the back of the card, that pharmacies scan. Black on white in the dark theme too, for the scanners. */
+@Composable
+private fun Barcode(taxCode: String, modifier: Modifier) {
+    val description = stringResource(R.string.card_barcode)
+    Canvas(
+        modifier.height(80.dp).clip(MaterialTheme.shapes.small).background(Color.White)
+            .semantics { contentDescription = description },
+    ) {
+        val margin = 8.dp.toPx()
+        for (bar in Code39.bars(taxCode, size.width.toInt())) {
+            drawRect(Color.Black, Offset(bar.first.toFloat(), margin), Size(bar.count().toFloat(), size.height - 2 * margin))
+        }
+    }
 }
 
 @Composable
