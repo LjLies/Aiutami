@@ -271,7 +271,9 @@ internal fun CardList(
     cards: List<HealthCard>?, unreadable: Boolean, failed: Boolean, arrival: Boolean, nfc: Boolean?, scan: Scan, onBack: () -> Unit, actions: CardActions = CardActions(),
     first: Boolean = false,
 ) {
-    var editing by remember { mutableStateOf<HealthCard?>(null) }
+    /** The place in [cards] of the one whose doctor is being typed, and what has been typed: the name and two phones. They outlast turning the phone, and locking. */
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var doctor by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var removing by remember { mutableStateOf<HealthCard?>(null) }
     Scaffold(topBar = { BackTopBar(stringResource(R.string.cards), onBack) }) { padding ->
         Column(
@@ -297,7 +299,7 @@ internal fun CardList(
                         Text(stringResource(R.string.cards_where))
                         if (cards.none { it.hasDoctor }) Text(stringResource(R.string.cards_doctor))
                     }
-                    for (card in cards) CardView(card) {
+                    for ((i, card) in cards.withIndex()) CardView(card) {
                         if (arrival) Row(
                             Modifier.fillMaxWidth().toggleable(card.mine, role = Role.Switch) { actions.onChange(card, card.copy(mine = it)) },
                             verticalAlignment = Alignment.CenterVertically,
@@ -308,7 +310,10 @@ internal fun CardList(
                         }
                         if (arrival && card.mine) LockedHint(MaterialTheme.colorScheme.primary)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { editing = card }) { Text(stringResource(if (card.hasDoctor) R.string.card_doctor_edit else R.string.card_doctor_add)) }
+                            TextButton(onClick = {
+                                doctor = listOf(card.doctor, card.doctorPhone, card.doctorPhone2)
+                                editing = i
+                            }) { Text(stringResource(if (card.hasDoctor) R.string.card_doctor_edit else R.string.card_doctor_add)) }
                             TextButton(onClick = { removing = card }) { Text(stringResource(R.string.arrived_remove)) }
                         }
                     }
@@ -318,10 +323,11 @@ internal fun CardList(
             Text(stringResource(R.string.cards_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    editing?.let { card ->
-        DoctorDialog(card, onDismiss = { editing = null }) {
+    editing?.let { cards?.getOrNull(it) }?.let { card ->
+        DoctorDialog(doctor, { doctor = it }, onDismiss = { editing = null }) {
             editing = null
-            actions.onChange(card, it)
+            val (name, phone, phone2) = doctor.map { it.trim() }
+            actions.onChange(card, card.copy(doctor = name, doctorPhone = phone, doctorPhone2 = phone2))
         }
     }
     removing?.let { card ->
@@ -407,30 +413,28 @@ private fun Labelled(label: String, content: @Composable () -> Unit) = Column {
 }
 
 @Composable
-private fun DoctorDialog(card: HealthCard, onDismiss: () -> Unit, onDone: (HealthCard) -> Unit) {
-    var name by remember { mutableStateOf(card.doctor) }
-    var phone by remember { mutableStateOf(card.doctorPhone) }
-    var phone2 by remember { mutableStateOf(card.doctorPhone2) }
+private fun DoctorDialog(typed: List<String>, onType: (List<String>) -> Unit, onDismiss: () -> Unit, onDone: () -> Unit) {
+    val (name, phone, phone2) = typed
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.card_doctor)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.card_doctor_name)) },
+                    name, { onType(listOf(it, phone, phone2)) }, singleLine = true, label = { Text(stringResource(R.string.card_doctor_name)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 )
                 OutlinedTextField(
-                    phone, { phone = it }, singleLine = true, label = { Text(stringResource(R.string.card_doctor_phone)) },
+                    phone, { onType(listOf(name, it, phone2)) }, singleLine = true, label = { Text(stringResource(R.string.card_doctor_phone)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
                 OutlinedTextField(
-                    phone2, { phone2 = it }, singleLine = true, label = { Text(stringResource(R.string.card_doctor_phone2)) },
+                    phone2, { onType(listOf(name, phone, it)) }, singleLine = true, label = { Text(stringResource(R.string.card_doctor_phone2)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
             }
         },
-        confirmButton = { Button(onClick = { onDone(card.copy(doctor = name.trim(), doctorPhone = phone.trim(), doctorPhone2 = phone2.trim())) }) { Text(stringResource(R.string.card_save)) } },
+        confirmButton = { Button(onClick = onDone) { Text(stringResource(R.string.card_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
