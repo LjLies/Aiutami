@@ -4,8 +4,10 @@
 package io.github.ljlies.aiutami.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,10 +35,19 @@ fun ArrivedScreen(card: HealthCard, example: Boolean, onInfo: () -> Unit, onSay:
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Button(onClick = onInfo, Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.arrived_info), style = MaterialTheme.typography.headlineSmall)
-                    Text(stringResource(R.string.arrived_info_what), textAlign = TextAlign.Center)
+            BoxWithConstraints {
+                // On one line on a phone held horizontally, to leave room for the card
+                val wide = maxWidth >= 540.dp
+                Button(onClick = onInfo, Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = if (wide) 8.dp else 16.dp)) {
+                    val title = @Composable { Text(stringResource(R.string.arrived_info), style = MaterialTheme.typography.headlineSmall) }
+                    val what = @Composable { Text(stringResource(R.string.arrived_info_what), textAlign = TextAlign.Center) }
+                    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        title()
+                        what()
+                    } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        title()
+                        what()
+                    }
                 }
             }
             Text(stringResource(if (example) R.string.card_example else R.string.arrived_card), style = MaterialTheme.typography.titleMedium)
